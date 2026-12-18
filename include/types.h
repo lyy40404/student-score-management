@@ -8,7 +8,8 @@
 
 typedef enum {
     ROLE_ADMIN   = 1,   /* 管理员：全部功能 */
-    ROLE_STUDENT = 2    /* 学生：只读本人信息与成绩 */
+    ROLE_STUDENT = 2,   /* 学生：只读本人信息与成绩 */
+    ROLE_TEACHER = 3    /* 教师：只读本人任教课程及其成绩 */
 } Role;
 
 typedef enum {
@@ -81,7 +82,7 @@ typedef struct {
     char   updated_by[CODE_LEN]; /* 最后修改人账号，导入或旧数据为空 */
 } Score;
 
-/* 登录账号：学生账号通过 ref_id 指向学生记录 */
+/* 登录账号：学生账号通过 ref_id 指向学生记录；教师用户名即任课教师姓名 */
 typedef struct {
     int  id;
     char username[CODE_LEN];

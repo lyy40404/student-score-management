@@ -3539,6 +3539,77 @@ static void h_stats_student(Database *db, web_sock_t c, const char *query,
     buf_free(&b);
 }
 
+/* ---------- 教师工作台（只读） ---------- */
+
+static void h_teacher_overview(Database *db, web_sock_t c, const Session *ss)
+{
+    size_t i;
+    size_t j;
+    size_t total_courses = 0;
+    size_t total_scores = 0;
+    Buf    b;
+
+    if (ss->role != ROLE_TEACHER) {
+        send_errorf(c, 403, "FORBIDDEN", "教师工作台仅限教师账号访问");
+        return;
+    }
+    buf_init(&b);
+    buf_adds(&b, "{\"teacher\":");
+    buf_json_str(&b, ss->username);
+    buf_adds(&b, ",\"courses\":[");
+    for (i = 0; i < db->courses.count; i++) {
+        Course      *co = &db->courses.items[i];
+        CourseStats st;
+        Status      stat_rc;
+        ScoreList   scores;
+
+        if (co->teacher[0] == '\0' ||
+            strcmp(co->teacher, ss->username) != 0) {
+            continue;
+        }
+        if (total_courses > 0) {
+            buf_addc(&b, ',');
+        }
+        total_courses++;
+        buf_adds(&b, "{\"course\":");
+        json_course(&b, co);
+        stat_rc = stats_course(db, co->id, &st, NULL);
+        if (stat_rc == STATUS_OK) {
+            buf_addf(&b, ",\"stats\":{\"count\":%d,\"average\":%.2f,"
+                         "\"highest\":%.1f,\"lowest\":%.1f",
+                     st.count, st.average, st.highest, st.lowest);
+            buf_addf(&b, ",\"pass_rate\":%.4f,\"pass_rate_text\":\"%.2f%%\"",
+                     st.pass_rate, st.pass_rate * 100.0);
+            buf_addf(&b, ",\"distribution\":[%d,%d,%d,%d,%d]",
+                     st.distribution[0], st.distribution[1], st.distribution[2],
+                     st.distribution[3], st.distribution[4]);
+            buf_adds(&b, ",\"distribution_labels\":[\"<60\",\"60-69\","
+                         "\"70-79\",\"80-89\",\"90-100\"]}");
+        } else {
+            buf_adds(&b, ",\"stats\":null");
+        }
+        score_list_init(&scores);
+        buf_adds(&b, ",\"scores\":[");
+        if (score_list_course(db, co->id, &scores) == STATUS_OK) {
+            qsort(scores.items, scores.count, sizeof scores.items[0],
+                  cmp_score_final_desc);
+            for (j = 0; j < scores.count; j++) {
+                if (j > 0) {
+                    buf_addc(&b, ',');
+                }
+                json_score(&b, db, &scores.items[j]);
+            }
+            total_scores += scores.count;
+        }
+        buf_adds(&b, "]}");
+        score_list_free(&scores);
+    }
+    buf_addf(&b, "],\"total_courses\":%lu,\"total_scores\":%lu}",
+             (unsigned long)total_courses, (unsigned long)total_scores);
+    send_ok_raw(c, b.p);
+    buf_free(&b);
+}
+
 /* ---------- 导出 ---------- */
 
 static void h_export(Database *db, web_sock_t c, int kind, int id,
@@ -4678,6 +4749,14 @@ static void dispatch_api(Database *db, web_sock_t c, Request *rq, Session *ss)
     }
     if (strcmp(p, "/api/password") == 0 && is_method(rq, "POST")) {
         h_change_password(db, c, rq, ss);
+        return;
+    }
+    if (strcmp(p, "/api/teacher/overview") == 0) {
+        if (is_method(rq, "GET")) {
+            h_teacher_overview(db, c, ss);
+        } else {
+            send_errorf(c, 405, "INVALID", "教师工作台只支持 GET");
+        }
         return;
     }
 

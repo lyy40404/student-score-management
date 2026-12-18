@@ -81,6 +81,30 @@ body {
   color: var(--text-2);
 }
 
+.role-entries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -8px 0 20px;
+}
+
+.role-btn {
+  padding: 5px 10px;
+  border: 1px solid #bcd2fa;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--primary-dark);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.role-btn:hover, .role-btn:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+  background: #dbeafe;
+}
+
 /* ---------- 顶栏 ---------- */
 
 .topbar {
@@ -236,6 +260,20 @@ body {
   font-size: 16px;
   font-weight: 600;
 }
+
+.teacher-course-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.teacher-course-head .card-title { margin: 0; }
+.teacher-meta { margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
+.teacher-chart { margin: 14px 0; }
+.teacher-chart h4 { margin: 0 0 6px; font-size: 14px; }
 
 .toolbar {
   display: flex;

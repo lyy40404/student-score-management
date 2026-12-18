@@ -26,7 +26,8 @@ Status auth_change_password(Database *db, int user_id,
                             const char *old_pwd, const char *new_pwd);
 
 /*
- * 首次运行时建立默认账号：admin/admin123，并给每个学生补一条 123456 的账号。
+ * 首次运行时建立默认账号：admin/admin123，给每个学生补一条 123456 的账号，
+ * 并按课程中的任课教师姓名补教师账号（初始口令 123456）。
  * 幂等：已存在的账号不动，只补缺的（FR-20）。
  */
 void auth_seed_defaults(Database *db);

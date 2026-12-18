@@ -47,6 +47,11 @@ var NAV_STUDENT = [
   { view: 'password', icon: '密', text: '修改口令' }
 ];
 
+var NAV_TEACHER = [
+  { view: 'teacher', icon: '教', text: '教师工作台' },
+  { view: 'password', icon: '密', text: '修改口令' }
+];
+
 /* ---------- DOM 工具 ---------- */
 
 function el(tag, opts, children) {
@@ -282,6 +287,10 @@ function isAdmin() {
   return state.user && state.user.role === 1;
 }
 
+function isTeacher() {
+  return state.user && state.user.role === 3;
+}
+
 /* ---------- 登录页 / 主界面切换 ---------- */
 
 function showLogin() {
@@ -295,16 +304,16 @@ function showApp() {
   document.getElementById('login-view').classList.add('hidden');
   document.getElementById('app-view').classList.remove('hidden');
   document.getElementById('current-user').textContent =
-    (state.user.username || '') + (isAdmin() ? '（管理员）' : '（学生）');
+    (state.user.username || '') + (isAdmin() ? '（管理员）' : isTeacher() ? '（教师）' : '（学生）');
   renderSidebar();
-  navigate(isAdmin() ? 'students' : 'myinfo');
+  navigate(isAdmin() ? 'students' : isTeacher() ? 'teacher' : 'myinfo');
 }
 
 /* ---------- 导航 ---------- */
 
 function renderSidebar() {
   var nav = document.getElementById('sidebar');
-  var items = isAdmin() ? NAV_ADMIN : NAV_STUDENT;
+  var items = isAdmin() ? NAV_ADMIN : isTeacher() ? NAV_TEACHER : NAV_STUDENT;
 
   clear(nav);
   items.forEach(function (item) {
@@ -340,7 +349,8 @@ function navigate(view) {
     password: renderPassword,
     myinfo: renderMyInfo,
     myscores: renderMyScores,
-    mystats: renderMyStats
+    mystats: renderMyStats,
+    teacher: renderTeacher
   };
   var fn = routes[view];
   if (fn) { fn(content); }
@@ -640,7 +650,9 @@ function renderAccounts(root) {
           label: '角色', render: function (r) {
             return r.role === 1
               ? el('span', { class: 'tag tag-blue', text: '管理员' })
-              : el('span', { class: 'tag tag-gray', text: '学生' });
+              : r.role === 3
+                ? el('span', { class: 'tag tag-blue', text: '教师' })
+                : el('span', { class: 'tag tag-gray', text: '学生' });
           }
         },
         {
@@ -2452,6 +2464,97 @@ function renderPassword(root) {
 }
 
 /* ==========================================================================
+   教师视角（只读工作台）
+   ========================================================================== */
+
+function renderTeacher(root) {
+  root.appendChild(pageHead('教师工作台', '只读查看本人任教课程的成绩与分布'));
+
+  var holder = el('div');
+  root.appendChild(holder);
+  holder.appendChild(el('div', { class: 'empty', text: '加载中…' }));
+
+  function stat(label, value) {
+    return el('div', { class: 'stat-card' }, [
+      el('div', { class: 'stat-label', text: label }),
+      el('div', { class: 'stat-value', text: value })
+    ]);
+  }
+
+  api('/api/teacher/overview').then(function (d) {
+    clear(holder);
+    holder.appendChild(el('div', {
+      class: 'notice',
+      text: '当前教师：' + d.teacher + '。这里仅显示本人任教的课程与成绩，数据只读；如需改分或调整课程，请联系管理员。'
+    }));
+    holder.appendChild(el('div', { class: 'stat-grid' }, [
+      stat('任教课程', String(d.total_courses) + ' 门'),
+      stat('成绩记录', String(d.total_scores) + ' 条')
+    ]));
+
+    if (!d.courses.length) {
+      holder.appendChild(el('div', {
+        class: 'empty',
+        text: '暂无任教课程。请联系管理员核对课程中的任课教师姓名。'
+      }));
+      return;
+    }
+
+    d.courses.forEach(function (entry) {
+      var c = entry.course;
+      var st = entry.stats;
+      var card = el('section', { class: 'card teacher-course' });
+      card.appendChild(el('div', { class: 'teacher-course-head' }, [
+        el('h3', { class: 'card-title', text: c.course_no + ' · ' + c.name }),
+        el('span', { class: 'tag tag-blue', text: c.term })
+      ]));
+      card.appendChild(el('p', {
+        class: 'teacher-meta',
+        text: '任课教师：' + c.teacher + '　学分：' + fmt1(c.credit) + '　学时：' + c.hours +
+          '　类别：' + c.category_text
+      }));
+
+      if (st) {
+        card.appendChild(el('div', { class: 'stat-grid' }, [
+          stat('有效成绩', String(st.count) + ' 条'),
+          stat('平均分', fmt2(st.average)),
+          stat('及格率', st.pass_rate_text),
+          stat('最高分', fmt1(st.highest)),
+          stat('最低分', fmt1(st.lowest))
+        ]));
+        if (window.ZHCharts) {
+          card.appendChild(el('div', { class: 'teacher-chart' }, [
+            el('h4', { text: '总评分数段分布' }),
+            window.ZHCharts.bar(st.distribution, st.distribution_labels)
+          ]));
+        }
+      } else {
+        card.appendChild(el('div', { class: 'notice warn', text: '这门课还没有可统计的成绩。' }));
+      }
+
+      var cols = [
+        { label: '学号', cls: 'mono', render: function (r) { return r.student_no; } },
+        { label: '姓名', render: function (r) { return r.student_name; } },
+        { label: '平时', cls: 'num', render: function (r) { return fmt1(r.usual); } },
+        { label: '期末', cls: 'num', render: function (r) { return fmt1(r.exam); } },
+        { label: '总评', cls: 'num', render: function (r) { return scoreTotalText(r); } },
+        { label: '等级 / 状态', render: function (r) { return tagFor(r.grade); } }
+      ];
+      if (entry.scores.length) {
+        card.appendChild(el('div', { class: 'table-wrap' }, [buildTable(cols, entry.scores)]));
+        card.appendChild(el('p', { class: 'page-desc', text: '共 ' + entry.scores.length + ' 条成绩记录。' }));
+      } else {
+        card.appendChild(el('p', { class: 'muted', text: '暂无成绩记录。' }));
+      }
+      holder.appendChild(card);
+    });
+  }).catch(function (err) {
+    clear(holder);
+    holder.appendChild(el('div', { class: 'empty', text: '加载失败：' + err.message }));
+  });
+}
+
+/* ==========================================================================
    学生视角
    ========================================================================== */
 
@@ -3496,6 +3599,17 @@ document.getElementById('toggle-pwd').addEventListener('click', function (e) {
   var node = document.getElementById(id);
   node.addEventListener('input', function () {
     document.getElementById('login-error').textContent = '';
+  });
+});
+
+Array.prototype.forEach.call(document.querySelectorAll('.role-btn'), function (btn) {
+  btn.addEventListener('click', function () {
+    var userInput = document.getElementById('login-username');
+    var passInput = document.getElementById('login-password');
+    userInput.value = btn.getAttribute('data-fill-user') || '';
+    userInput.dispatchEvent(new Event('input', { bubbles: true }));
+    passInput.value = '';
+    passInput.focus();
   });
 });
 

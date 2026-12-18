@@ -187,6 +187,7 @@ const char *role_text(Role role)
     switch (role) {
     case ROLE_ADMIN:   return "管理员";
     case ROLE_STUDENT: return "学生";
+    case ROLE_TEACHER: return "教师";
     default:           return "未知";
     }
 }

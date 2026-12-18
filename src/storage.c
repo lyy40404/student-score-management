@@ -336,7 +336,8 @@ static Status load_users(Database *db)
         if (!parse_int(fields[4], &role)) {
             continue;
         }
-        if (role != ROLE_ADMIN && role != ROLE_STUDENT) {
+        if (role != ROLE_ADMIN && role != ROLE_STUDENT &&
+            role != ROLE_TEACHER) {
             continue;
         }
         u.role = (Role)role;

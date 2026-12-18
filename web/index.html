@@ -11,11 +11,16 @@
   <div id="login-view" class="login-wrap">
     <form class="login-card" id="login-form" autocomplete="off" novalidate>
       <h1 class="login-title">学生成绩管理系统</h1>
-      <p class="login-sub">请使用管理员或学生账号登录</p>
+      <p class="login-sub">请使用管理员、教师或学生账号登录</p>
+      <div class="role-entries" aria-label="选择登录身份">
+        <button class="role-btn" type="button" data-fill-user="admin">管理员入口</button>
+        <button class="role-btn" type="button" data-fill-user="王力">教师入口</button>
+        <button class="role-btn" type="button" data-fill-user="32619500001">学生入口</button>
+      </div>
 
       <label class="field">
         <span class="field-label">用户名<i class="req">*</i></span>
-        <input id="login-username" type="text" maxlength="19" placeholder="admin 或 学号" autocomplete="username">
+        <input id="login-username" type="text" maxlength="19" placeholder="管理员、教师姓名或学号" autocomplete="username">
         <em class="field-error" id="err-username"></em>
       </label>
 
@@ -32,7 +37,7 @@
 
       <button class="btn btn-primary btn-block" id="login-submit" type="submit">登录</button>
 
-      <p class="login-hint">默认账号：admin / admin123；学生账号为学号，初始口令 123456<br>
+      <p class="login-hint">管理员：admin / admin123；教师：姓名 / 123456（示例：王力）；学生：学号 / 123456<br>
         口令区分大小写；中文输入法可能打出全角字符（ａｄｍｉｎ），可点「显示」核对。</p>
     </form>
   </div>

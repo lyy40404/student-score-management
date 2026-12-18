@@ -117,6 +117,7 @@ Status auth_change_password(Database *db, int user_id,
 static const char ADMIN_USERNAME[]  = "admin";
 static const char ADMIN_PASSWORD[]  = "admin123";
 static const char STUDENT_PASSWORD[] = "123456";
+static const char TEACHER_PASSWORD[] = "123456";
 
 /* 取当前最大用户编号 + 1。编号不复用，删号后新账号不会与审计日志里的旧号撞上 */
 static int next_user_id(const Database *db)
@@ -268,6 +269,41 @@ void auth_seed_defaults(Database *db)
 
     for (i = 0; i < db->students.count; i++) {
         auth_ensure_account(db, &db->students.items[i]);
+    }
+
+    /*
+     * 教师账号按课程表的 teacher 字段播种：用户名就是任课教师姓名。
+     * 只补缺，不覆盖已改的口令或停用状态；同名账号已存在时也不重复创建。
+     */
+    for (i = 0; i < db->courses.count; i++) {
+        const char *name = db->courses.items[i].teacher;
+        size_t      j;
+        int         exists = 0;
+
+        if (name[0] == '\0') {
+            continue;
+        }
+        for (j = 0; j < db->users.count; j++) {
+            const User *u = &db->users.items[j];
+
+            if (strcmp(u->username, name) == 0) {
+                exists = 1;
+                break;
+            }
+        }
+        if (exists) {
+            continue;
+        }
+        memset(&u, 0, sizeof u);
+        u.id = next_user_id(db);
+        safe_strcpy(u.username, sizeof u.username, name);
+        auth_make_salt(salt);
+        safe_strcpy(u.salt, sizeof u.salt, salt);
+        auth_hash(TEACHER_PASSWORD, salt, u.pwd_hash);
+        u.role = ROLE_TEACHER;
+        u.ref_id = 0;
+        u.active = 1;
+        user_list_push(&db->users, &u);
     }
 }
 

@@ -50,6 +50,9 @@ static void login_flow(Database *db)
 
     if (user->role == ROLE_ADMIN) {
         menu_admin(db, user);
+    } else if (user->role == ROLE_TEACHER) {
+        printf("\n  教师账号请通过 Web 端登录：bin\\score_system.exe --web\n");
+        ui_pause();
     } else {
         menu_student(db, user);
     }
