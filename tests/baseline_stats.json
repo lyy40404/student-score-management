@@ -1,0 +1,591 @@
+{
+ "data": {
+  "class": {
+   "0": {
+    "average": 78.38,
+    "class_id": 0,
+    "class_name": "全部班级",
+    "count": 12,
+    "distribution": [
+     0,
+     3,
+     3,
+     4,
+     2
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 91.6,
+    "lowest": 61.2,
+    "pass_rate": 1.0,
+    "pass_rate_text": "100.00%"
+   },
+   "1": {
+    "average": 81.53,
+    "class_id": 1,
+    "class_name": "物联261",
+    "count": 3,
+    "distribution": [
+     0,
+     1,
+     0,
+     1,
+     1
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 91.2,
+    "lowest": 68.4,
+    "pass_rate": 1.0,
+    "pass_rate_text": "100.00%"
+   },
+   "2": {
+    "average": 75.81,
+    "class_id": 2,
+    "class_name": "物联262",
+    "count": 3,
+    "distribution": [
+     0,
+     1,
+     1,
+     1,
+     0
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 86.9,
+    "lowest": 61.2,
+    "pass_rate": 1.0,
+    "pass_rate_text": "100.00%"
+   },
+   "3": {
+    "average": 75.27,
+    "class_id": 3,
+    "class_name": "物联263",
+    "count": 3,
+    "distribution": [
+     0,
+     1,
+     1,
+     0,
+     1
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 91.6,
+    "lowest": 62.3,
+    "pass_rate": 1.0,
+    "pass_rate_text": "100.00%"
+   },
+   "4": {
+    "average": 80.93,
+    "class_id": 4,
+    "class_name": "计科261",
+    "count": 3,
+    "distribution": [
+     0,
+     0,
+     1,
+     2,
+     0
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 85.8,
+    "lowest": 71.8,
+    "pass_rate": 1.0,
+    "pass_rate_text": "100.00%"
+   }
+  },
+  "course": {
+   "1": {
+    "average": 77.72,
+    "count": 12,
+    "course_id": 1,
+    "course_name": "高等数学",
+    "distribution": [
+     2,
+     1,
+     3,
+     4,
+     2
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 95.7,
+    "lowest": 50.1,
+    "pass_rate": 0.8333,
+    "pass_rate_text": "83.33%"
+   },
+   "2": {
+    "average": 78.43,
+    "count": 12,
+    "course_id": 2,
+    "course_name": "大学英语",
+    "distribution": [
+     1,
+     2,
+     3,
+     4,
+     2
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 92.1,
+    "lowest": 59.2,
+    "pass_rate": 0.9167,
+    "pass_rate_text": "91.67%"
+   },
+   "3": {
+    "average": 79.68,
+    "count": 12,
+    "course_id": 3,
+    "course_name": "C语言程序设计",
+    "distribution": [
+     1,
+     2,
+     2,
+     4,
+     3
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 96.1,
+    "lowest": 53.8,
+    "pass_rate": 0.9167,
+    "pass_rate_text": "91.67%"
+   },
+   "4": {
+    "average": 79.68,
+    "count": 12,
+    "course_id": 4,
+    "course_name": "数据结构",
+    "distribution": [
+     1,
+     1,
+     3,
+     6,
+     1
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 95.4,
+    "lowest": 59.4,
+    "pass_rate": 0.9167,
+    "pass_rate_text": "91.67%"
+   },
+   "5": {
+    "average": 78.24,
+    "count": 12,
+    "course_id": 5,
+    "course_name": "数据库原理",
+    "distribution": [
+     0,
+     2,
+     4,
+     5,
+     1
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 94.1,
+    "lowest": 60.8,
+    "pass_rate": 1.0,
+    "pass_rate_text": "100.00%"
+   },
+   "6": {
+    "average": 76.1,
+    "count": 12,
+    "course_id": 6,
+    "course_name": "计算机网络",
+    "distribution": [
+     1,
+     2,
+     4,
+     4,
+     1
+    ],
+    "distribution_labels": [
+     "<60",
+     "60-69",
+     "70-79",
+     "80-89",
+     "90-100"
+    ],
+    "highest": 92.1,
+    "lowest": 57.1,
+    "pass_rate": 0.9167,
+    "pass_rate_text": "91.67%"
+   }
+  },
+  "rank": {
+   "0": {
+    "items": [
+     {
+      "gpa": 3.87,
+      "name": "黄丽",
+      "rank": 1,
+      "student_id": 8,
+      "student_no": "32619500008",
+      "weighted_average": 91.62
+     },
+     {
+      "gpa": 3.88,
+      "name": "李娜",
+      "rank": 2,
+      "student_id": 2,
+      "student_no": "32619500002",
+      "weighted_average": 91.21
+     },
+     {
+      "gpa": 3.53,
+      "name": "陈杰",
+      "rank": 3,
+      "student_id": 5,
+      "student_no": "32619500005",
+      "weighted_average": 86.95
+     },
+     {
+      "gpa": 3.49,
+      "name": "孙悦",
+      "rank": 4,
+      "student_id": 12,
+      "student_no": "32619500012",
+      "weighted_average": 85.79
+     },
+     {
+      "gpa": 3.53,
+      "name": "吴静",
+      "rank": 5,
+      "student_id": 10,
+      "student_no": "32619500010",
+      "weighted_average": 85.21
+     },
+     {
+      "gpa": 3.42,
+      "name": "张伟",
+      "rank": 6,
+      "student_id": 1,
+      "student_no": "32619500001",
+      "weighted_average": 84.97
+     },
+     {
+      "gpa": 2.96,
+      "name": "杨敏",
+      "rank": 7,
+      "student_id": 6,
+      "student_no": "32619500006",
+      "weighted_average": 79.25
+     },
+     {
+      "gpa": 2.2,
+      "name": "周涛",
+      "rank": 8,
+      "student_id": 9,
+      "student_no": "32619500009",
+      "weighted_average": 71.9
+     },
+     {
+      "gpa": 2.16,
+      "name": "徐明",
+      "rank": 9,
+      "student_id": 11,
+      "student_no": "32619500011",
+      "weighted_average": 71.78
+     },
+     {
+      "gpa": 1.8,
+      "name": "王芳",
+      "rank": 10,
+      "student_id": 3,
+      "student_no": "32619500003",
+      "weighted_average": 68.42
+     },
+     {
+      "gpa": 0.96,
+      "name": "赵磊",
+      "rank": 11,
+      "student_id": 7,
+      "student_no": "32619500007",
+      "weighted_average": 62.28
+     },
+     {
+      "gpa": 0.72,
+      "name": "刘洋",
+      "rank": 12,
+      "student_id": 4,
+      "student_no": "32619500004",
+      "weighted_average": 61.24
+     }
+    ],
+    "total": 12
+   },
+   "1": {
+    "items": [
+     {
+      "gpa": 3.88,
+      "name": "李娜",
+      "rank": 1,
+      "student_id": 2,
+      "student_no": "32619500002",
+      "weighted_average": 91.21
+     },
+     {
+      "gpa": 3.42,
+      "name": "张伟",
+      "rank": 2,
+      "student_id": 1,
+      "student_no": "32619500001",
+      "weighted_average": 84.97
+     },
+     {
+      "gpa": 1.8,
+      "name": "王芳",
+      "rank": 3,
+      "student_id": 3,
+      "student_no": "32619500003",
+      "weighted_average": 68.42
+     }
+    ],
+    "total": 3
+   },
+   "2": {
+    "items": [
+     {
+      "gpa": 3.53,
+      "name": "陈杰",
+      "rank": 1,
+      "student_id": 5,
+      "student_no": "32619500005",
+      "weighted_average": 86.95
+     },
+     {
+      "gpa": 2.96,
+      "name": "杨敏",
+      "rank": 2,
+      "student_id": 6,
+      "student_no": "32619500006",
+      "weighted_average": 79.25
+     },
+     {
+      "gpa": 0.72,
+      "name": "刘洋",
+      "rank": 3,
+      "student_id": 4,
+      "student_no": "32619500004",
+      "weighted_average": 61.24
+     }
+    ],
+    "total": 3
+   },
+   "3": {
+    "items": [
+     {
+      "gpa": 3.87,
+      "name": "黄丽",
+      "rank": 1,
+      "student_id": 8,
+      "student_no": "32619500008",
+      "weighted_average": 91.62
+     },
+     {
+      "gpa": 2.2,
+      "name": "周涛",
+      "rank": 2,
+      "student_id": 9,
+      "student_no": "32619500009",
+      "weighted_average": 71.9
+     },
+     {
+      "gpa": 0.96,
+      "name": "赵磊",
+      "rank": 3,
+      "student_id": 7,
+      "student_no": "32619500007",
+      "weighted_average": 62.28
+     }
+    ],
+    "total": 3
+   },
+   "4": {
+    "items": [
+     {
+      "gpa": 3.49,
+      "name": "孙悦",
+      "rank": 1,
+      "student_id": 12,
+      "student_no": "32619500012",
+      "weighted_average": 85.79
+     },
+     {
+      "gpa": 3.53,
+      "name": "吴静",
+      "rank": 2,
+      "student_id": 10,
+      "student_no": "32619500010",
+      "weighted_average": 85.21
+     },
+     {
+      "gpa": 2.16,
+      "name": "徐明",
+      "rank": 3,
+      "student_id": 11,
+      "student_no": "32619500011",
+      "weighted_average": 71.78
+     }
+    ],
+    "total": 3
+   }
+  },
+  "student": {
+   "1": {
+    "gpa": 3.42,
+    "name": "张伟",
+    "student_id": 1,
+    "student_no": "32619500001",
+    "weighted_average": 84.97
+   },
+   "10": {
+    "gpa": 3.53,
+    "name": "吴静",
+    "student_id": 10,
+    "student_no": "32619500010",
+    "weighted_average": 85.21
+   },
+   "11": {
+    "gpa": 2.16,
+    "name": "徐明",
+    "student_id": 11,
+    "student_no": "32619500011",
+    "weighted_average": 71.78
+   },
+   "12": {
+    "gpa": 3.49,
+    "name": "孙悦",
+    "student_id": 12,
+    "student_no": "32619500012",
+    "weighted_average": 85.79
+   },
+   "2": {
+    "gpa": 3.88,
+    "name": "李娜",
+    "student_id": 2,
+    "student_no": "32619500002",
+    "weighted_average": 91.21
+   },
+   "3": {
+    "gpa": 1.8,
+    "name": "王芳",
+    "student_id": 3,
+    "student_no": "32619500003",
+    "weighted_average": 68.42
+   },
+   "4": {
+    "gpa": 0.72,
+    "name": "刘洋",
+    "student_id": 4,
+    "student_no": "32619500004",
+    "weighted_average": 61.24
+   },
+   "5": {
+    "gpa": 3.53,
+    "name": "陈杰",
+    "student_id": 5,
+    "student_no": "32619500005",
+    "weighted_average": 86.95
+   },
+   "6": {
+    "gpa": 2.96,
+    "name": "杨敏",
+    "student_id": 6,
+    "student_no": "32619500006",
+    "weighted_average": 79.25
+   },
+   "7": {
+    "gpa": 0.96,
+    "name": "赵磊",
+    "student_id": 7,
+    "student_no": "32619500007",
+    "weighted_average": 62.28
+   },
+   "8": {
+    "gpa": 3.87,
+    "name": "黄丽",
+    "student_id": 8,
+    "student_no": "32619500008",
+    "weighted_average": 91.62
+   },
+   "9": {
+    "gpa": 2.2,
+    "name": "周涛",
+    "student_id": 9,
+    "student_no": "32619500009",
+    "weighted_average": 71.9
+   }
+  }
+ },
+ "fingerprint": {
+  "courses.tsv": {
+   "rows": 6,
+   "sha1": "f5e50d680d9ca7dd60c70962ee9fdaf291c2f543"
+  },
+  "scores.tsv": {
+   "rows": 72,
+   "sha1": "277400b18b9401391ce019e8df1dda63080ff36f"
+  },
+  "students.tsv": {
+   "rows": 12,
+   "sha1": "7adf9a6351fd3f646f3429346b243aafc1faa2c5"
+  }
+ }
+}

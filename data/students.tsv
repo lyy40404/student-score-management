@@ -1,0 +1,14 @@
+#v1|student
+#id|student_no|name|gender|class_id|enroll_year|phone|email|active
+1|32619500001|张伟|男|1|2026|13800000001|zhangwei@example.com|1
+2|32619500002|李娜|女|1|2026|13800000002|lina@example.com|1
+3|32619500003|王芳|女|1|2026|13800000003|wangfang@example.com|1
+4|32619500004|刘洋|男|2|2026|13800000004|liuyang@example.com|1
+5|32619500005|陈杰|男|2|2026|13800000005|chenjie@example.com|1
+6|32619500006|杨敏|女|2|2026|13800000006|yangmin@example.com|1
+7|32619500007|赵磊|男|3|2026|13800000007|zhaolei@example.com|1
+8|32619500008|黄丽|女|3|2026|13800000008|huangli@example.com|1
+9|32619500009|周涛|男|3|2026|13800000009|zhoutao@example.com|1
+10|32619500010|吴静|女|4|2026|13800000010|wujing@example.com|1
+11|32619500011|徐明|男|4|2026|13800000011|xuming@example.com|1
+12|32619500012|孙悦|女|4|2026|13800000012|sunyue@example.com|1

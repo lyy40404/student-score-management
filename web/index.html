@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学生成绩管理系统</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- 登录页：未登录时只显示这一屏 -->
+  <div id="login-view" class="login-wrap">
+    <form class="login-card" id="login-form" autocomplete="off" novalidate>
+      <h1 class="login-title">学生成绩管理系统</h1>
+      <p class="login-sub">请使用管理员或学生账号登录</p>
+
+      <label class="field">
+        <span class="field-label">用户名<i class="req">*</i></span>
+        <input id="login-username" type="text" maxlength="19" placeholder="admin 或 学号" autocomplete="username">
+        <em class="field-error" id="err-username"></em>
+      </label>
+
+      <label class="field">
+        <span class="field-label">口令<i class="req">*</i></span>
+        <span class="input-with-action">
+          <input id="login-password" type="password" maxlength="63" placeholder="请输入口令" autocomplete="current-password">
+          <button class="eye-btn" id="toggle-pwd" type="button" aria-label="显示或隐藏口令">显示</button>
+        </span>
+        <em class="field-error" id="err-password"></em>
+      </label>
+
+      <p class="form-error" id="login-error" role="alert"></p>
+
+      <button class="btn btn-primary btn-block" id="login-submit" type="submit">登录</button>
+
+      <p class="login-hint">默认账号：admin / admin123；学生账号为学号，初始口令 123456<br>
+        口令区分大小写；中文输入法可能打出全角字符（ａｄｍｉｎ），可点「显示」核对。</p>
+    </form>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="app-view" class="app hidden">
+    <header class="topbar">
+      <button class="icon-btn sidebar-toggle" id="sidebar-toggle" type="button" aria-label="展开或收起侧栏">☰</button>
+      <div class="brand">学生成绩管理系统</div>
+      <div class="topbar-right">
+        <span class="user-chip" id="current-user"></span>
+        <button class="btn btn-ghost" id="logout-btn" type="button">退出登录</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar" id="sidebar" aria-label="主导航"></nav>
+      <main class="content" id="content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- 弹窗与提示的挂载点 -->
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script src="/charts.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
