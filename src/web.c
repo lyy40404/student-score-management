@@ -1721,7 +1721,7 @@ static void h_students_list(Database *db, web_sock_t c, const Request *rq,
     size_t      i;
     Buf         b;
 
-    if (is_student_role(ss)) {
+    if (ss->role != ROLE_ADMIN) {
         deny_if_student(c, ss);
         return;
     }
@@ -1768,6 +1768,63 @@ static void h_students_list(Database *db, web_sock_t c, const Request *rq,
     student_list_free(&list);
 }
 
+/* GET /api/teacher/students：仅列出本人任教课程已有成绩的学生 */
+static void h_teacher_students(Database *db, web_sock_t c, const Request *rq,
+                               const Session *ss)
+{
+    char keyword[128];
+    int class_id = 0;
+    int page = 1;
+    int page_size;
+    StudentList list;
+    size_t i, j, start, end;
+    Buf b;
+
+    if (ss->role != ROLE_TEACHER) {
+        send_errorf(c, 403, "FORBIDDEN", "仅教师账号可查看任教课程学生");
+        return;
+    }
+    memset(keyword, 0, sizeof keyword);
+    qparam(rq->query, "keyword", keyword, sizeof keyword);
+    qparam_int(rq->query, "class_id", &class_id);
+    qparam_int(rq->query, "page", &page);
+    student_list_init(&list);
+    for (i = 0; i < db->scores.count; i++) {
+        const Score *sc = &db->scores.items[i];
+        Course *co = course_find(db, sc->course_id);
+        Student *stu;
+        int duplicate = 0;
+        if (co == NULL || strcmp(co->teacher, ss->username) != 0) continue;
+        stu = student_find(db, sc->student_id);
+        if (stu == NULL || (class_id > 0 && stu->class_id != class_id)) continue;
+        if (keyword[0] != '\0' && strstr(stu->student_no, keyword) == NULL &&
+            strstr(stu->name, keyword) == NULL) continue;
+        for (j = 0; j < list.count; j++) {
+            if (list.items[j].id == stu->id) { duplicate = 1; break; }
+        }
+        if (!duplicate && student_list_push(&list, stu) != 0) {
+            student_list_free(&list);
+            send_errorf(c, 500, "MEMORY", "读取任教课程学生失败：内存不足");
+            return;
+        }
+    }
+    if (list.count > 1) qsort(list.items, list.count, sizeof list.items[0], cmp_student_no);
+    page_size = page_size_of(rq->query);
+    page_window(list.count, page, page_size, &start, &end, &page);
+    buf_init(&b);
+    buf_adds(&b, "{\"items\":[");
+    for (i = start; i < end; i++) {
+        if (i > start) buf_addc(&b, ',');
+        json_student(&b, db, &list.items[i]);
+    }
+    buf_adds(&b, "],\"total\":");
+    buf_addf(&b, "%lu,\"page\":%d,\"page_size\":%d}",
+             (unsigned long)list.count, page, page_size);
+    send_ok_raw(c, b.p);
+    buf_free(&b);
+    student_list_free(&list);
+}
+
 static void h_student_one(Database *db, web_sock_t c, int id, const Session *ss)
 {
     Student *s;
@@ -1796,7 +1853,7 @@ static void h_student_create(Database *db, web_sock_t c, const Request *rq,
     Buf     err;
     Buf     b;
 
-    if (is_student_role(ss)) {
+    if (ss->role != ROLE_ADMIN) {
         deny_if_student(c, ss);
         return;
     }
@@ -1849,7 +1906,7 @@ static void h_student_update(Database *db, web_sock_t c, const Request *rq,
     Buf      err;
     Buf      b;
 
-    if (is_student_role(ss)) {
+    if (ss->role != ROLE_ADMIN) {
         deny_if_student(c, ss);
         return;
     }
@@ -2679,7 +2736,7 @@ static void h_courses_list(Database *db, web_sock_t c, const Request *rq,
     size_t     i;
     Buf        b;
 
-    if (is_student_role(ss)) {
+    if (ss->role == ROLE_STUDENT) {
         deny_if_student(c, ss);
         return;
     }
@@ -2697,6 +2754,15 @@ static void h_courses_list(Database *db, web_sock_t c, const Request *rq,
         course_list_free(&list);
         send_errorf(c, 500, "MEMORY", "读取课程列表失败：内存不足");
         return;
+    }
+    if (ss->role == ROLE_TEACHER) {
+        size_t out = 0;
+        for (i = 0; i < list.count; i++) {
+            if (strcmp(list.items[i].teacher, ss->username) == 0) {
+                list.items[out++] = list.items[i];
+            }
+        }
+        list.count = out;
     }
     if (strcmp(sort, "name") == 0) {
         qsort(list.items, list.count, sizeof list.items[0], cmp_course_name);
@@ -2831,7 +2897,7 @@ static void h_course_delete(Database *db, web_sock_t c, int id, const Session *s
     ScoreList  scores;
     int        nscore;
 
-    if (is_student_role(ss)) {
+    if (ss->role != ROLE_ADMIN) {
         deny_if_student(c, ss);
         return;
     }
@@ -2883,11 +2949,15 @@ static void h_scores_get(Database *db, web_sock_t c, const Request *rq,
         send_errorf(c, 400, "INVALID", "请提供 student_id 或 course_id");
         return;
     }
-    if (is_student_role(ss)) {
+    if (ss->role == ROLE_STUDENT) {
         if (student_id <= 0 || student_id != ss->ref_id) {
             send_errorf(c, 403, "FORBIDDEN", "学生账号只能查看本人成绩");
             return;
         }
+    }
+    if (ss->role == ROLE_TEACHER && student_id > 0) {
+        send_errorf(c, 403, "FORBIDDEN", "教师只能按本人任教课程查看成绩");
+        return;
     }
 
     score_list_init(&list);
@@ -2900,9 +2970,15 @@ static void h_scores_get(Database *db, web_sock_t c, const Request *rq,
         score_list_student(db, student_id, &list);
         qsort(list.items, list.count, sizeof list.items[0], cmp_score_course_no);
     } else {
-        if (course_find(db, course_id) == NULL) {
+        Course *co = course_find(db, course_id);
+        if (co == NULL) {
             score_list_free(&list);
             send_errorf(c, 404, "NOT_FOUND", "课程不存在（编号 %d）", course_id);
+            return;
+        }
+        if (ss->role == ROLE_TEACHER && strcmp(co->teacher, ss->username) != 0) {
+            score_list_free(&list);
+            send_errorf(c, 403, "FORBIDDEN", "只能查看本人任教课程成绩");
             return;
         }
         score_list_course(db, course_id, &list);
@@ -2938,7 +3014,7 @@ static void h_score_set(Database *db, web_sock_t c, const Request *rq,
     Status   st;
     Buf      b;
 
-    if (is_student_role(ss)) {
+    if (ss->role == ROLE_STUDENT) {
         deny_if_student(c, ss);
         return;
     }
@@ -2958,6 +3034,10 @@ static void h_score_set(Database *db, web_sock_t c, const Request *rq,
     co = course_find(db, course_id);
     if (co == NULL) {
         send_errorf(c, 404, "NOT_FOUND", "课程不存在（编号 %d）", course_id);
+        return;
+    }
+    if (ss->role == ROLE_TEACHER && strcmp(co->teacher, ss->username) != 0) {
+        send_errorf(c, 403, "FORBIDDEN", "只能管理本人任教课程成绩");
         return;
     }
     /* status 缺省为 0（正常）；给了非法值直接拒，不猜 */
@@ -3045,6 +3125,11 @@ static void h_score_history(Database *db, web_sock_t c, const Request *rq,
     qparam(rq->query, "student_no", sno, sizeof sno);
     qparam(rq->query, "course_no", cno, sizeof cno);
 
+    if (ss->role == ROLE_TEACHER) {
+        send_errorf(c, 403, "FORBIDDEN", "教师账号不能查看改分历史");
+        return;
+    }
+
     /* 学生只能看自己的历史：忽略传进来的学号，直接用会话里的 ref_id */
     if (is_student_role(ss)) {
         const Student *me = student_find(db, ss->ref_id);
@@ -3115,7 +3200,7 @@ static void h_score_sheet(Database *db, web_sock_t c, const Request *rq,
     size_t      i;
     Buf         b;
 
-    if (is_student_role(ss)) {
+    if (ss->role == ROLE_STUDENT) {
         deny_if_student(c, ss);
         return;
     }
@@ -3126,6 +3211,10 @@ static void h_score_sheet(Database *db, web_sock_t c, const Request *rq,
     co = course_find(db, course_id);
     if (co == NULL) {
         send_errorf(c, 404, "NOT_FOUND", "课程不存在（编号 %d）", course_id);
+        return;
+    }
+    if (ss->role == ROLE_TEACHER && strcmp(co->teacher, ss->username) != 0) {
+        send_errorf(c, 403, "FORBIDDEN", "只能查看本人任教课程成绩");
         return;
     }
     memset(term, 0, sizeof term);
@@ -3212,7 +3301,7 @@ static void h_score_batch(Database *db, web_sock_t c, const Request *rq,
     Status      st;
     Buf         b;
 
-    if (is_student_role(ss)) {
+    if (ss->role == ROLE_STUDENT) {
         deny_if_student(c, ss);
         return;
     }
@@ -3223,6 +3312,10 @@ static void h_score_batch(Database *db, web_sock_t c, const Request *rq,
     co = course_find(db, course_id);
     if (co == NULL) {
         send_errorf(c, 404, "NOT_FOUND", "课程不存在（编号 %d）", course_id);
+        return;
+    }
+    if (ss->role == ROLE_TEACHER && strcmp(co->teacher, ss->username) != 0) {
+        send_errorf(c, 403, "FORBIDDEN", "只能管理本人任教课程成绩");
         return;
     }
     arr = json_value_ptr(rq->body, "rows");
@@ -3317,7 +3410,7 @@ static void h_score_delete(Database *db, web_sock_t c, const Request *rq,
     Student *stu;
     Score   *sc;
 
-    if (is_student_role(ss)) {
+    if (ss->role == ROLE_STUDENT) {
         deny_if_student(c, ss);
         return;
     }
@@ -3328,6 +3421,17 @@ static void h_score_delete(Database *db, web_sock_t c, const Request *rq,
     }
     stu = student_find(db, student_id);
     sc = score_find(db, student_id, course_id);
+    if (ss->role == ROLE_TEACHER) {
+        Course *co = course_find(db, course_id);
+        if (co == NULL || strcmp(co->teacher, ss->username) != 0) {
+            send_errorf(c, 403, "FORBIDDEN", "只能管理本人任教课程成绩");
+            return;
+        }
+        if (stu == NULL || sc == NULL) {
+            send_errorf(c, 403, "FORBIDDEN", "教师只能删除本人课程已有成绩");
+            return;
+        }
+    }
     if (sc == NULL) {
         send_errorf(c, 404, "NOT_FOUND", "该学生这门课还没有成绩记录");
         return;
@@ -3513,8 +3617,8 @@ static void h_stats_student(Database *db, web_sock_t c, const char *query,
     char     term[TERM_LEN];
     Buf      b;
 
-    if (is_student_role(ss) && ss->ref_id != id) {
-        send_errorf(c, 403, "FORBIDDEN", "学生账号只能查看本人统计");
+    if (ss->role != ROLE_ADMIN && (ss->role != ROLE_STUDENT || ss->ref_id != id)) {
+        send_errorf(c, 403, "FORBIDDEN", "当前账号只能查看本人统计");
         return;
     }
     s = student_find(db, id);
@@ -4832,6 +4936,14 @@ static void dispatch_api(Database *db, web_sock_t c, Request *rq, Session *ss)
             h_students_list(db, c, rq, ss);
         } else if (is_method(rq, "POST")) {
             h_student_create(db, c, rq, ss);
+        } else {
+            send_errorf(c, 405, "INVALID", "不支持的方法");
+        }
+        return;
+    }
+    if (strcmp(p, "/api/teacher/students") == 0) {
+        if (is_method(rq, "GET")) {
+            h_teacher_students(db, c, rq, ss);
         } else {
             send_errorf(c, 405, "INVALID", "不支持的方法");
         }

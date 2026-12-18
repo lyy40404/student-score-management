@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""教师端只读权限验收。
+"""教师课程与成绩权限验收。
 
 先启动 Web 服务，再运行；API_BASE 可指定独立测试副本的地址。
-测试只读，不修改成绩、学生、课程或账号数据。
+写操作仅针对独立测试数据副本运行。
 """
 import json
 import os
@@ -111,17 +111,13 @@ def main():
         forbidden = [
             ("GET", "/api/students"),
             ("GET", "/api/classes"),
-            ("GET", "/api/courses"),
             ("GET", "/api/users"),
             ("GET", "/api/scores?student_id=1"),
-            ("GET", "/api/scores/sheet?course_id=1"),
             ("GET", "/api/stats/course/1"),
             ("GET", "/api/stats/student/1"),
             ("GET", "/api/stats/overview/1"),
             ("GET", "/api/backup/status"),
             ("GET", "/api/logs"),
-            ("POST", "/api/scores", {"student_id": 1, "course_id": 1, "usual": 100, "exam": 100}),
-            ("POST", "/api/scores/batch", {"course_id": 1, "rows": []}),
             ("PUT", "/api/students/1", {"name": "越权"}),
             ("DELETE", "/api/students/1"),
             ("POST", "/api/classes", {"name": "越权班", "grade_year": 2026}),
@@ -139,10 +135,38 @@ def main():
             st, j = call(method, path, body, token=tok)
             check("教师越权被拒：" + method + " " + path, st == 403, str(st))
         for method, path in [("GET", "/api/scores/history?student_no=32619500001"),
-                             ("GET", "/api/scores?course_id=1"),
+                             ("GET", "/api/scores?student_id=1"),
                              ("GET", "/api/stats/rank/1")]:
             st, j = call(method, path, token=tok)
             check("教师读不到通用接口：" + path, st in (403, 404), str(st))
+
+        st, j = call("GET", "/api/courses?page_size=100", token=tok)
+        courses = (j.get("data") or {}).get("items", [])
+        check("教师课程列表只含本人课程", st == 200 and
+              all(c.get("teacher") == "王力" for c in courses) and
+              [c.get("course_no") for c in courses] == ["C001"], str(j))
+        st, j = call("GET", "/api/scores?course_id=1", token=tok)
+        check("教师能读取本人课程成绩", st == 200, str(st))
+        st, j = call("GET", "/api/scores/sheet?course_id=1", token=tok)
+        check("教师能读取本人课程成绩表", st == 200, str(st))
+        st, j = call("GET", "/api/scores?course_id=2", token=tok)
+        check("教师不能读取他人课程成绩", st == 403, str(st))
+        st, j = call("GET", "/api/scores/sheet?course_id=2", token=tok)
+        check("教师不能读取他人课程成绩表", st == 403, str(st))
+
+        st, j = call("GET", "/api/teacher/students?page_size=100", token=tok)
+        rows = (j.get("data") or {}).get("items", [])
+        teacher_scores = (call("GET", "/api/scores?course_id=1", token=tok)[1]
+                          .get("data") or {}).get("items", [])
+        expected_ids = {r.get("student_id") for r in teacher_scores}
+        check("教师学生名单仅含本人课程成绩学生", st == 200 and
+              {r.get("id") for r in rows} == expected_ids and
+              (j.get("data") or {}).get("total") == len(expected_ids), str(j))
+        check("教师学生名单返回个人信息字段", st == 200 and all(
+            {"student_no", "name", "gender", "class_id", "class_name", "enroll_year",
+             "phone", "email", "active"}.issubset(r) for r in rows), str(j))
+        st, j = call("POST", "/api/teacher/students", {}, token=tok)
+        check("教师学生名单只接受 GET", st == 405, str(st))
 
     print("\n==== 结果 ====")
     print("通过 %d 项，失败 %d 项" % (passed, failed))

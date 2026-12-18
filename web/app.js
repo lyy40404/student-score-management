@@ -20,7 +20,8 @@ var state = {
   scores: { mode: 'student', studentId: 0, courseId: 0, sheetCourseId: 0 },
   stats: { tab: 'course', courseId: 0, classId: 0, studentId: 0, term: '' },
   exports: { term: '' },
-  accounts: { page: 1, keyword: '' }
+  accounts: { page: 1, keyword: '' },
+  teacherStudents: { page: 1, keyword: '' }
 };
 
 var PAGE_SIZE = 15;
@@ -49,6 +50,8 @@ var NAV_STUDENT = [
 
 var NAV_TEACHER = [
   { view: 'teacher', icon: '教', text: '教师工作台' },
+  { view: 'scores', icon: '成', text: '成绩管理' },
+  { view: 'teacherstudents', icon: '生', text: '学生信息' },
   { view: 'password', icon: '密', text: '修改口令' }
 ];
 
@@ -350,7 +353,8 @@ function navigate(view) {
     myinfo: renderMyInfo,
     myscores: renderMyScores,
     mystats: renderMyStats,
-    teacher: renderTeacher
+    teacher: renderTeacher,
+    teacherstudents: renderTeacherStudents
   };
   var fn = routes[view];
   if (fn) { fn(content); }
@@ -1350,11 +1354,14 @@ function courseDialog(row) {
    ========================================================================== */
 
 function renderScores(root) {
+  if (isTeacher() && state.scores.mode === 'student') { state.scores.mode = 'course'; }
   var actions = el('button', {
     class: 'btn btn-primary', text: '录入成绩', attrs: { type: 'button' },
     on: { click: function () { scoreDialog(); } }
   });
-  root.appendChild(pageHead('成绩管理', '按学生或按课程查看，录入后总评由服务端计算', [actions]));
+  root.appendChild(pageHead('成绩管理', isTeacher()
+    ? '仅显示和管理本人任教课程的成绩，录入后总评由服务端计算'
+    : '按学生或按课程查看，录入后总评由服务端计算', isTeacher() ? [] : [actions]));
 
   var tabs = el('div', { class: 'toolbar' });
   var byStudent = el('button', {
@@ -1372,7 +1379,7 @@ function renderScores(root) {
     attrs: { type: 'button' },
     on: { click: function () { state.scores.mode = 'sheet'; navigate('scores'); } }
   });
-  tabs.appendChild(byStudent);
+  if (!isTeacher()) { tabs.appendChild(byStudent); }
   tabs.appendChild(byCourse);
   tabs.appendChild(bySheet);
   root.appendChild(tabs);
@@ -1420,14 +1427,14 @@ function renderScores(root) {
           { label: '期末', cls: 'num', render: function (r) { return fmt1(r.exam); } },
           { label: '总评', cls: 'num', render: function (r) { return scoreTotalText(r); } },
           { label: '等级', render: function (r) { return tagFor(r.grade); } },
-      {
+      !isTeacher() ? {
         label: '操作', cls: 'actions', render: function (r) {
           return el('button', {
             class: 'link-btn', text: '历史', attrs: { type: 'button' },
             on: { click: function () { historyDialog(r); } }
           });
         }
-      },
+      } : null,
           {
             label: '操作', cls: 'actions', render: function (r) {
               return el('button', {
@@ -1499,22 +1506,22 @@ function renderScores(root) {
           { label: '期末', cls: 'num', render: function (r) { return fmt1(r.exam); } },
           { label: '总评', cls: 'num', render: function (r) { return scoreTotalText(r); } },
           { label: '等级', render: function (r) { return tagFor(r.grade); } },
-      {
+      !isTeacher() ? {
         label: '操作', cls: 'actions', render: function (r) {
           return el('button', {
             class: 'link-btn', text: '历史', attrs: { type: 'button' },
             on: { click: function () { historyDialog(r); } }
           });
         }
-      },
-          {
+      } : null,
+          !isTeacher() ? {
             label: '操作', cls: 'actions', render: function (r) {
               return el('button', {
                 class: 'link-btn', text: '历史', attrs: { type: 'button' },
                 on: { click: function () { historyDialog(r); } }
               });
             }
-          },
+          } : null,
           { label: '更新时间', cls: 'mono', render: function (r) { return r.updated_at; } },
           {
             label: '操作', cls: 'actions', render: function (r) {
@@ -1533,6 +1540,7 @@ function renderScores(root) {
             }
           }
         ];
+        cols = cols.filter(Boolean);
         holder.appendChild(el('div', { class: 'table-wrap' }, [buildTable(cols, d.items)]));
       }).catch(function (err) {
         clear(holder);
@@ -1558,7 +1566,8 @@ function renderScoreSheet(root) {
     class: 'btn btn-primary', text: '提交整批', attrs: { type: 'button', disabled: 'disabled' },
     on: { click: function () { submit(); } }
   });
-  var hint = el('span', { class: 'page-desc', text: '只提交填过的行；整批校验通过才会写入，任一行不合法则一条都不写' });
+  var hint = el('span', { class: 'page-desc', text: (isTeacher() ? '仅可管理本人任教课程。' : '') +
+    '只提交填过的行；整批校验通过才会写入，任一行不合法则一条都不写' });
 
   root.appendChild(el('div', { class: 'toolbar' }, [coSel, saveBtn, hint]));
 
@@ -2468,7 +2477,7 @@ function renderPassword(root) {
    ========================================================================== */
 
 function renderTeacher(root) {
-  root.appendChild(pageHead('教师工作台', '只读查看本人任教课程的成绩与分布'));
+  root.appendChild(pageHead('教师工作台', '管理本人任教课程的成绩，并查看任教学生信息'));
 
   var holder = el('div');
   root.appendChild(holder);
@@ -2485,7 +2494,7 @@ function renderTeacher(root) {
     clear(holder);
     holder.appendChild(el('div', {
       class: 'notice',
-      text: '当前教师：' + d.teacher + '。这里仅显示本人任教的课程与成绩，数据只读；如需改分或调整课程，请联系管理员。'
+      text: '当前教师：' + d.teacher + '。仅显示和管理本人任教的课程与成绩，并可查看任教学生信息；其他管理功能请联系管理员。'
     }));
     holder.appendChild(el('div', { class: 'stat-grid' }, [
       stat('任教课程', String(d.total_courses) + ' 门'),
@@ -2552,6 +2561,67 @@ function renderTeacher(root) {
     clear(holder);
     holder.appendChild(el('div', { class: 'empty', text: '加载失败：' + err.message }));
   });
+}
+
+function renderTeacherStudents(root) {
+  root.appendChild(pageHead('学生信息', '只读查看本人任教课程中的学生信息'));
+  var search = inputEl('search', state.teacherStudents.keyword,
+    { placeholder: '按学号或姓名搜索，回车确认' });
+  var searchBtn = el('button', {
+    class: 'btn btn-primary', text: '搜索', attrs: { type: 'button' },
+    on: { click: function () { submitSearch(); } }
+  });
+  var clearBtn = el('button', {
+    class: 'btn btn-sm', text: '清空', attrs: { type: 'button' },
+    on: { click: function () { search.value = ''; state.teacherStudents.keyword = ''; state.teacherStudents.page = 1; load(); } }
+  });
+  search.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); submitSearch(); }
+  });
+  function submitSearch() {
+    state.teacherStudents.keyword = search.value.trim();
+    state.teacherStudents.page = 1;
+    load();
+  }
+  root.appendChild(el('div', { class: 'toolbar' }, [search, searchBtn, clearBtn]));
+
+  var holder = el('div');
+  root.appendChild(holder);
+  function load() {
+    clear(holder);
+    holder.appendChild(el('div', { class: 'empty', text: '加载中…' }));
+    var path = '/api/teacher/students?keyword=' + encodeURIComponent(state.teacherStudents.keyword) +
+      '&page=' + state.teacherStudents.page;
+    api(path).then(function (d) {
+      clear(holder);
+      var cols = [
+        { label: '学号', cls: 'mono', render: function (r) { return r.student_no; } },
+        { label: '姓名', render: function (r) { return r.name; } },
+        { label: '性别', render: function (r) { return r.gender || '—'; } },
+        { label: '班级', render: function (r) { return r.class_name || '—'; } },
+        { label: '入学年份', render: function (r) { return r.admission_year || '—'; } },
+        { label: '手机', render: function (r) { return r.phone || '—'; } },
+        { label: '邮箱', render: function (r) { return r.email || '—'; } },
+        { label: '状态', render: function (r) {
+          var status = r.status;
+          if (status === 1 || status === '1') { status = '正常'; }
+          else if (status === 0 || status === '0') { status = '停用'; }
+          return status || '—';
+        } }
+      ];
+      holder.appendChild(el('div', { class: 'table-wrap' }, [buildTable(cols, d.items || [])]));
+      if (typeof d.total === 'number' && typeof d.page === 'number') {
+        holder.appendChild(pager(d.total, d.page, function (p) {
+          state.teacherStudents.page = p;
+          load();
+        }));
+      }
+    }).catch(function (err) {
+      clear(holder);
+      holder.appendChild(el('div', { class: 'empty', text: '加载失败：' + err.message }));
+    });
+  }
+  load();
 }
 
 /* ==========================================================================
